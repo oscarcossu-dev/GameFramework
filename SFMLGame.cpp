@@ -22,7 +22,9 @@ void SFMLGame::Init()
     bool res = font.loadFromFile("airstrike.ttf");
     _textForHud = new sf::Text("Game over", font,30);
     _textForHud->setPosition(Width/2 - 100, Height/2);
-    _textForHud->setColor(sf::Color::Yellow);
+    //_textForHud->setColor(sf::Color::Yellow);
+    _textForHud->setFillColor(sf::Color::Yellow);
+    _textForHud->setOutlineColor(sf::Color::Yellow);
     _Initialized = true;
 }
 
