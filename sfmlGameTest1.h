@@ -9,6 +9,8 @@
 #include <chrono>
 #include <string>
 
+const int PLARYER_Y = 550;
+const int PLAYER_X = 390;
 
 
 class SFMLGOPlayer : public SFMLGameObject
@@ -76,6 +78,8 @@ class SFMLGOEnemy : public SFMLAnimatedGameObject
 {
     int xr = 0,xl = 0;
     int direction = 1;
+    const int _frameToWait = 30;
+    int waitCounter = 0;
     public:
 
     /*SFMLGOEnemy(sf::RenderWindow *rw):SFMLGameObject(rw)
@@ -125,6 +129,12 @@ class SFMLGOEnemy : public SFMLAnimatedGameObject
                 else
                     direction = 1;
             }
+
+            if (++waitCounter >= _frameToWait)
+            {
+                waitCounter = 0;
+                y += 10;
+            }
             SFMLGameObject::Update();
         }
     }
@@ -162,6 +172,7 @@ class SFMLExplosion : public SFMLAnimatedGameObject
 
 class SFMLGameTest1Scena : public SFMLScena
 {
+    GameObject* _player = nullptr;
     std::vector<GameObject*> _bullets;
     std::vector<GameObject*> _enemies;
     std::chrono::steady_clock::time_point  _tLastBulletShot = std::chrono::steady_clock::now();
@@ -177,7 +188,9 @@ class SFMLGameTest1Scena : public SFMLScena
         bool res = font.loadFromFile("airstrike.ttf");
         _textForHud = new sf::Text("Hello SFML", font,30);
         _textForHud->setPosition(20, 20);
-        _textForHud->setColor(sf::Color::Yellow);
+        //_textForHud->setColor(sf::Color::Yellow);
+        _textForHud->setFillColor(sf::Color::Yellow);
+        _textForHud->setOutlineColor(sf::Color::Yellow);
         _hud = new SFMLGameObject(_ptrWindow, _textForHud, _textForHud);
         _hud->SetEnabled(true);
     }
@@ -190,6 +203,12 @@ class SFMLGameTest1Scena : public SFMLScena
         if(_hud) delete _hud;
     }
 
+    void AddPlayer(GameObject* player)
+    {
+        _player = player;
+        if (player != nullptr)
+            AddGameObject(player);
+    }
 
     void AddBullet(int x, int y)
     {
@@ -275,6 +294,18 @@ class SFMLGameTest1Scena : public SFMLScena
         for(auto& enemy : _enemies)
         {
             enemy_counter++;
+            if (enemy->GetY() > PLARYER_Y)
+            {
+                State = GameState::GameOver;
+                return State;
+            }
+
+            if (Collider::DetectCollision(_player , enemy))
+            {
+                State = GameState::GameOver;
+                return State;
+            }
+
             if(enemy->GetEnabled())
                 enemy->Update();
         }
@@ -360,12 +391,10 @@ class SFMLGameTest1 : public SFMLGame
         //pScena->AddGameObject(go2);
         
         pPlayer = new SFMLGOPlayer(pWindow);
-        pPlayer->SetPosition(390, 550);
-        _pScena->AddGameObject(pPlayer);
+        pPlayer->SetPosition(PLAYER_X, PLARYER_Y);
+        //_pScena->AddGameObject(pPlayer);
+        ((SFMLGameTest1Scena*)_pScena)->AddPlayer(pPlayer);
 
-        // auto test = new SFMLGOBullet(pWindow);
-        // test->SetPosition(400,300);
-        // pScena->AddGameObject(test);
         int rand_num = 1;
         int distanza = 100;
         for(int i = 0; i < 3; i++)
