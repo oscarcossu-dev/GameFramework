@@ -73,6 +73,13 @@ class SFMLAnimatedGameObject : public SFMLGameObject
         _pDrawable = _sprite;
     }
 
+    virtual ~SFMLAnimatedGameObject()
+    {
+        if(_pTexture) delete _pTexture;
+        if(_sprite) delete _sprite;
+        if(_pTexture) delete _pTexture;
+    }
+
     virtual void Draw() override
     {
         if(enabled)
